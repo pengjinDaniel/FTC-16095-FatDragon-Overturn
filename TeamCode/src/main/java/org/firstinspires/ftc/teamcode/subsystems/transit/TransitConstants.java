@@ -6,10 +6,10 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 @Config
 public class TransitConstants {
     public static String transitMotorName = "transitMotor";
-    public static DcMotorSimple.Direction transitMotorDirection = DcMotorSimple.Direction.REVERSE;
+    public static DcMotorSimple.Direction transitMotorDirection = DcMotorSimple.Direction.FORWARD;
     public static double forwardPower = 0.6;
     public static double intakeReverseForwardPower = 0.6;
-    public static double feedPower = 0.65;
+    public static double feedPower = 0.8;
     public static double reversePower = -0.7;
     public static String limitServoName = "limitServo";
     public static boolean limitPositionsCalibrated = true;

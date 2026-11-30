@@ -6,18 +6,15 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @Config
 public class DriveConstants {
-    public static double robotLengthMm = 419.0;
-    public static double robotWidthMm = 368.0;
-
     public static String leftFrontMotorName = "leftFrontMotor";
     public static String leftBackMotorName = "leftBackMotor";
     public static String rightFrontMotorName = "rightFrontMotor";
     public static String rightBackMotorName = "rightBackMotor";
 
-    public static DcMotorSimple.Direction leftFrontMotorDirection = DcMotorSimple.Direction.REVERSE;
-    public static DcMotorSimple.Direction leftBackMotorDirection = DcMotorSimple.Direction.REVERSE;
-    public static DcMotorSimple.Direction rightFrontMotorDirection = DcMotorSimple.Direction.FORWARD;
-    public static DcMotorSimple.Direction rightBackMotorDirection = DcMotorSimple.Direction.FORWARD;
+    public static DcMotorSimple.Direction leftFrontMotorDirection = DcMotorSimple.Direction.FORWARD;
+    public static DcMotorSimple.Direction leftBackMotorDirection = DcMotorSimple.Direction.FORWARD;
+    public static DcMotorSimple.Direction rightFrontMotorDirection = DcMotorSimple.Direction.REVERSE;
+    public static DcMotorSimple.Direction rightBackMotorDirection = DcMotorSimple.Direction.REVERSE;
     public static double joystickDeadband = 0.03;
 
     public static String pinpointName = "pinpoint";
@@ -25,17 +22,17 @@ public class DriveConstants {
     public static double pinpointXOffsetMm = 98.5;
     public static double pinpointYOffsetMm = -74.0;
     public static GoBildaPinpointDriver.EncoderDirection pinpointForwardPodDirection =
-            GoBildaPinpointDriver.EncoderDirection.REVERSED;
+            GoBildaPinpointDriver.EncoderDirection.FORWARD;
     public static GoBildaPinpointDriver.EncoderDirection pinpointStrafePodDirection =
             GoBildaPinpointDriver.EncoderDirection.REVERSED;
     public static double maximumVisionPositionDifferenceInches = 1.0;
     public static double maximumVisionHeadingDifferenceDegrees = 5.0;
     public static int visionRejectedFramesBeforeOverride = 3;
-    public static boolean positionHoldCalibrated = true;
-    public static double positionHoldKp = 0.12;
+    public static boolean positionHoldCalibrated = false;
+    public static double positionHoldKp = 0.15;
     public static double positionHoldKi = 0.0;
-    public static double positionHoldKd = 0.007;
-    public static double positionHoldMaxPower = 0.6;
+    public static double positionHoldKd = 0.009;
+    public static double positionHoldMaxPower = 0.9;
     public static double positionLockEnterToleranceInches = 0.75;
     public static double positionLockExitToleranceInches = 0.75;
     public static double positionLockMaxSpeedInchesPerSecond = 2.0;

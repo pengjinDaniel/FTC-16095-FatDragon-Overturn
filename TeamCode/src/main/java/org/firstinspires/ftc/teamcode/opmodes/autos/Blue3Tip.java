@@ -42,16 +42,16 @@ import org.firstinspires.ftc.teamcode.subsystems.vision.Vision;
 @Autonomous(name = "blue3tip", group = "Auto")
 public class Blue3Tip extends CommandOpMode {
     private static final double VISUALIZER_FIELD_CENTER_INCHES = 70.75;
-    private static final double FLOWER_DEPLOY_PROGRESS = 0.2308;
     private static final long SHOT_DURATION_MS = 900;
     private static final long SHOT_TIMEOUT_MS = 4000;
+    private static final long GARDEN_TIMEOUT_MS = 2500;
     private static final long FLOWER_WAIT_MS = 1000;
-    private static final long FLOWER_1_TIMEOUT_MS = 4500;
-    private static final long FLOWER_2_TIMEOUT_MS = 3000;
+    private static final long FLOWER_1_TIMEOUT_MS = 3000;
+    private static final long FLOWER_2_TIMEOUT_MS = 2500;
     private static final long PINPOINT_BAD_READ_HOLD_NANOS = 100_000_000L;
 
     private Follower follower;
-    private Intake intake;
+    Intake intake;
     private Shooter shooter;
     private Transit transit;
     private Vision vision;
@@ -59,72 +59,96 @@ public class Blue3Tip extends CommandOpMode {
     private CachedPinpointLocalizer localizer;
     private String activePath = "INIT";
 
-    private final PoseFactory poseFactory = PoseFactory.degrees();
+    private final PoseFactory poseFactory = createPoseFactory();
 
-    private final Pose start = poseFactory.of(86.9861, 132.7126, 90);
-    private final Pose startToShoot1 = poseFactory.of(83.2809, 119.8001, 90);
-    private final Pose shoot1ToFlower1 = poseFactory.of(94.6415, 5.9784, -90);
-    private final Pose shoot1ToFlower1Control1 = poseFactory.of(69.91, 46.5995, 0);
-    private final Pose shoot1ToFlower1Control2 = poseFactory.of(94.8075, 27.3745, 0);
-    private final Pose shoot1ToFlower1Segment1Start = poseFactory.of(94.6415, 5.9784, 90);
-    private final Pose shoot1ToFlower1Segment1End = poseFactory.of(94.6415, 5.9784, 270);
-    private final Pose shoot1ToFlower1Segment2Heading = poseFactory.of(94.6415, 5.9784, -90);
-    private final Pose flower1ToShoot2Start = poseFactory.of(94.6415, 5.9784, 270);
-    private final Pose flower1ToShoot2 = poseFactory.of(94.7688, 23.938, 298);
-    private final Pose shoot2ToPreload = poseFactory.of(133.4227, 39.942, 90);
-    private final Pose shoot2ToPreloadControl1 = poseFactory.of(136.844, 10.0469, 0);
-    private final Pose shoot2ToPreloadSegment1Start = poseFactory.of(133.4227, 39.942, 298);
-    private final Pose shoot2ToPreloadSegment1End = poseFactory.of(133.4227, 39.942, 90);
-    private final Pose shoot2ToPreloadSegment2Heading = poseFactory.of(133.4227, 39.942, 90);
-    private final Pose preloadToShoot3Start = poseFactory.of(133.4227, 39.942, 90);
-    private final Pose preloadToShoot3 = poseFactory.of(119.0077, 20.9762, 320);
-    private final Pose preloadToShoot3Control1 = poseFactory.of(122.6139, 30.4268, 0);
-    private final Pose shoot3ToGarden = poseFactory.of(135.3047, 133.0247, 90);
-    private final Pose shoot3ToGardenControl1 = poseFactory.of(91.1865, 44.5569, 0);
-    private final Pose shoot3ToGardenControl2 = poseFactory.of(114.6315, 112.7725, 0);
-    private final Pose shoot3ToGardenSegment1Start = poseFactory.of(135.3047, 133.0247, 320);
-    private final Pose shoot3ToGardenSegment1End = poseFactory.of(135.3047, 133.0247, 90);
-    private final Pose shoot3ToGardenSegment2Heading = poseFactory.of(135.3047, 133.0247, 90);
-    private final Pose gardenToShoot4Start = poseFactory.of(135.3047, 133.0247, 90);
-    private final Pose gardenToShoot4 = poseFactory.of(106.4229, 117.4638, 50);
-    private final Pose shoot4ToFlower2 = poseFactory.of(131.0573, 94.5523, 0);
-    private final Pose shoot4ToFlower2Control1 = poseFactory.of(97.0248, 92.0752, 0);
-    private final Pose shoot4ToFlower2Segment1Start = poseFactory.of(131.0573, 94.5523, 50);
-    private final Pose shoot4ToFlower2Segment1End = poseFactory.of(131.0573, 94.5523, 360);
-    private final Pose shoot4ToFlower2Segment2Heading = poseFactory.of(131.0573, 94.5523, 0);
-    private final Pose flower2ToShoot5Start = poseFactory.of(131.0573, 94.5523, 360);
-    private final Pose flower2ToShoot5 = poseFactory.of(106.2286, 116.8084, 60);
-    private final Pose flower2ToShoot5Control1 = poseFactory.of(108.4182, 93.0569, 0);
-    private final Pose shoot5ToPark = poseFactory.of(132.9232, 43.2893, 180);
-    private final Pose shoot5ToParkControl1 = poseFactory.of(129.7047, 87.2703, 0);
-    private final Pose shoot5ToParkSegment1Start = poseFactory.of(132.9232, 43.2893, 60);
-    private final Pose shoot5ToParkSegment1End = poseFactory.of(132.9232, 43.2893, 180);
-    private final Pose shoot5ToParkSegment2Heading = poseFactory.of(132.9232, 43.2893, 180);
+    private final Pose start = poseFactory.of(86.5166, 133.1205, 90);
+    private final Pose startToShoot1 = poseFactory.of(84.4271, 120.455, 90);
+    private final Pose shoot1ToGardenStart = poseFactory.of(84.4271, 120.455, 90);
+    private final Pose shoot1ToGarden = poseFactory.of(135.7723, 132.6747, 90);
+    private final Pose shoot1ToGardenControl1 = poseFactory.of(128.4705, 102.3393, 0);
+    private final Pose gardenToShoot2Start = poseFactory.of(135.7723, 132.6747, 90);
+    private final Pose gardenToShoot2 = poseFactory.of(98.5595, 26.9752, 300);
+    private final Pose gardenToShoot2Control1 = poseFactory.of(99.707, 119.3965, 0);
+    private final Pose gardenToShoot2Control2 = poseFactory.of(117.334, 25.885, 0);
+    private final Pose shoot2ToPreloadStart = poseFactory.of(98.5595, 26.9752, 305);
+    private final Pose shoot2ToPreload = poseFactory.of(133.9056, 38.6217, 90);
+    private final Pose shoot2ToPreloadControl1 = poseFactory.of(126.3745, 6.1814, 0);
+    private final Pose preloadToShoot3Start = poseFactory.of(133.9056, 38.6217, 90);
+    private final Pose preloadToShoot3 = poseFactory.of(98.3782, 27.3053, 305);
+    private final Pose shoot3ToFlower1 = poseFactory.of(95.1358, 11.3794, -90);
+    private final Pose shoot3ToFlower1Control1 = poseFactory.of(92.1345, 39.6896, 0);
+    private final Pose shoot3ToFlower1Control2 = poseFactory.of(94.2048, 23.6568, 0);
+    private final Pose shoot3ToFlower1Segment1Start = poseFactory.of(95.1358, 11.3794, 305);
+    private final Pose shoot3ToFlower1Segment1End = poseFactory.of(95.1358, 11.3794, 270);
+    private final Pose shoot3ToFlower1Segment2Heading = poseFactory.of(95.1358, 11.3794, -90);
+    private final Pose flower1ToShoot4 = poseFactory.of(84.4195, 120.1684, 90);
+    private final Pose flower1ToShoot4Control1 = poseFactory.of(66.3753, 69.2657, 0);
+    private final Pose flower1ToShoot4Segment1Heading = poseFactory.of(84.4195, 120.1684, 270);
+    private final Pose flower1ToShoot4Segment2Start = poseFactory.of(84.4195, 120.1684, 270);
+    private final Pose flower1ToShoot4Segment2End = poseFactory.of(84.4195, 120.1684, 90);
+    private final Pose shoot4ToFlower2 = poseFactory.of(132.677, 94.5071, 0);
+    private final Pose shoot4ToFlower2Control1 = poseFactory.of(106.4634, 88.5749, 0);
+    private final Pose shoot4ToFlower2Segment1Start = poseFactory.of(132.677, 94.5071, 90);
+    private final Pose shoot4ToFlower2Segment1End = poseFactory.of(132.677, 94.5071, 0);
+    private final Pose shoot4ToFlower2Segment2Heading = poseFactory.of(132.677, 94.5071, 0);
+    private final Pose flower2ToShoot5Start = poseFactory.of(132.677, 94.5071, 0);
+    private final Pose flower2ToShoot5 = poseFactory.of(110.1352, 117.1652, 50);
+    private final Pose flower2ToShoot5Control1 = poseFactory.of(99.124, 90.5364, 0);
+    private final Pose shoot5ToPark = poseFactory.of(133.0037, 47.0851, 180);
+    private final Pose shoot5ToParkControl1 = poseFactory.of(132.6207, 74.5758, 0);
+    private final Pose shoot5ToParkSegment1Start = poseFactory.of(133.0037, 47.0851, 50);
+    private final Pose shoot5ToParkSegment1End = poseFactory.of(133.0037, 47.0851, 180);
+    private final Pose shoot5ToParkSegment2Heading = poseFactory.of(133.0037, 47.0851, 180);
 
-    private Command autoRoutine() {
-        AutoHiveTarget audience = new AutoHiveTarget(
-                vision, CellCluster.BLUE_AUDIENCE, Blue3Tip::toCellFieldPose);
-        AutoHiveTarget opposite = new AutoHiveTarget(
-                vision, CellCluster.BLUE_OPPOSITE_AUDIENCE, Blue3Tip::toCellFieldPose);
+
+
+    protected Alliance getAlliance() {
+        return Alliance.BLUE;
+    }
+
+    PoseFactory createPoseFactory() {
+        PoseFactory factory = PoseFactory.degrees();
+        return getAlliance() == Alliance.RED
+                ? factory.mirrorAroundPoint(VISUALIZER_FIELD_CENTER_INCHES, VISUALIZER_FIELD_CENTER_INCHES)
+                : factory;
+    }
+
+    Pose startingPose() {
+        return start;
+    }
+
+    AutoHiveTarget hiveTarget(CellCluster cluster) {
+        if (getAlliance() == Alliance.RED) {
+            // A half-turn swaps the audience and opposite-audience CELLs.
+            if (cluster == CellCluster.BLUE_AUDIENCE) cluster = CellCluster.RED_OPPOSITE_AUDIENCE;
+            else if (cluster == CellCluster.BLUE_OPPOSITE_AUDIENCE) cluster = CellCluster.RED_AUDIENCE;
+        }
+        return new AutoHiveTarget(vision, cluster, Blue3Tip::toCellFieldPose);
+    }
+
+    Command autoRoutine() {
+        AutoHiveTarget audience = hiveTarget(CellCluster.BLUE_AUDIENCE);
+        AutoHiveTarget opposite = hiveTarget(CellCluster.BLUE_OPPOSITE_AUDIENCE);
         return new SequentialCommandGroup(
-                approachShot("startToShoot1", startToShoot1(), startToShoot1, opposite),
+                approachShot(followPath("startToShoot1", startToShoot1()), startToShoot1, opposite),
                 shoot(opposite),
-                followPath("shoot1ToFlower1", shoot1ToFlower1(), FLOWER_WAIT_MS, true)
-                        .withTimeout(FLOWER_1_TIMEOUT_MS)
+                followPath("shoot1ToGarden", shoot1ToGarden())
+                        .withTimeout(GARDEN_TIMEOUT_MS)
                         .beforeStarting(this::requestCollection),
-                approachShot("flower1ToShoot2", flower1ToShoot2(), flower1ToShoot2, audience)
-                        .beforeStarting(intake::raiseFlower),
+                approachShot(followPath("gardenToShoot2", gardenToShoot2()), gardenToShoot2, audience),
                 shoot(audience),
                 followPath("shoot2ToPreload", shoot2ToPreload()).beforeStarting(this::requestCollection),
-                approachShot("preloadToShoot3", preloadToShoot3(), preloadToShoot3, audience),
-                shoot(audience),
-                followPath("shoot3ToGarden", shoot3ToGarden()).beforeStarting(this::requestCollection),
-                approachShot("gardenToShoot4", gardenToShoot4(), gardenToShoot4, opposite)
-                        .beforeStarting(this::deployFlower),
+                approachShot(followPath("preloadToShoot3", preloadToShoot3()), preloadToShoot3, audience),
+                shoot(audience, this::deployFlower),
+                followPath("shoot3ToFlower1", shoot3ToFlower1(), FLOWER_WAIT_MS)
+                        .withTimeout(FLOWER_1_TIMEOUT_MS)
+                        .beforeStarting(this::requestCollection),
+                approachShot(followPath("flower1ToShoot4", flower1ToShoot4()), flower1ToShoot4, opposite),
                 shoot(opposite),
-                collectDuring(followPath("shoot4ToFlower2", shoot4ToFlower2(), FLOWER_WAIT_MS, false))
-                        .withTimeout(FLOWER_2_TIMEOUT_MS),
-                approachShot("flower2ToShoot5", flower2ToShoot5(), flower2ToShoot5, opposite),
+                followPath("shoot4ToFlower2", shoot4ToFlower2(), FLOWER_WAIT_MS)
+                        .withTimeout(FLOWER_2_TIMEOUT_MS)
+                        .beforeStarting(this::requestCollection),
+                approachShot(followPath("flower2ToShoot5", flower2ToShoot5()), flower2ToShoot5, opposite),
                 shoot(opposite),
                 followPath("shoot5ToPark", shoot5ToPark()).beforeStarting(intake::raiseFlower));
     }
@@ -138,8 +162,8 @@ public class Blue3Tip extends CommandOpMode {
         intake = new Intake(hardwareMap);
         shooter = new Shooter(hardwareMap);
         transit = new Transit(hardwareMap);
-        vision = new Vision(hardwareMap, Alliance.BLUE, true);
-        follower.setPose(start);
+        vision = new Vision(hardwareMap, getAlliance(), true);
+        follower.setPose(startingPose());
     }
 
     @Override
@@ -176,7 +200,7 @@ public class Blue3Tip extends CommandOpMode {
                 return;
             }
 
-            follower.setPose(start);
+            follower.setPose(startingPose());
             Command routine = autoRoutine();
             schedule(routine);
             while (opModeIsActive() && routine.isScheduled()) {
@@ -223,7 +247,7 @@ public class Blue3Tip extends CommandOpMode {
 
     private void reportPinpointStop() {
         String status = pinpointStatus();
-        RobotLog.ww("Blue3Tip", "Stopped on %s: Pinpoint %s", activePath, status);
+        RobotLog.ww(getClass().getSimpleName(), "Stopped on %s: Pinpoint %s", activePath, status);
         telemetry.addData("Autonomous stopped", "Pinpoint %s on %s", status, activePath);
         telemetry.update();
     }
@@ -297,7 +321,7 @@ public class Blue3Tip extends CommandOpMode {
         }
     }
 
-    private void deployFlower() {
+    void deployFlower() {
         if (intake.getFlowerState() == Intake.FlowerState.RAISED) intake.toggleFlower();
     }
 
@@ -306,16 +330,15 @@ public class Blue3Tip extends CommandOpMode {
         follower.drivetrain.stop();
     }
 
-    private Command approachShot(String name, Path path, Pose endpoint, AutoHiveTarget target) {
-        return followPath(name, path)
-                .beforeStarting(() -> shooter.setDistanceTarget(target.distanceCmAt(endpoint)));
+    Command approachShot(Command path, Pose endpoint, AutoHiveTarget target) {
+        return path.beforeStarting(() -> shooter.setDistanceTarget(target.distanceCmAt(endpoint)));
     }
 
-    private Command followPath(String name, Path path) {
-        return followPath(name, path, 0, false);
+    Command followPath(String name, Path path) {
+        return followPath(name, path, 0);
     }
 
-    private Command followPath(String name, Path path, long waitMs, boolean deployAfterTurn) {
+    private Command followPath(String name, Path path, long waitMs) {
         return new CommandBase() {
             private ElapsedTime arrivalWait;
 
@@ -328,7 +351,6 @@ public class Blue3Tip extends CommandOpMode {
 
             @Override
             public void execute() {
-                if (deployAfterTurn && follower.completion() >= FLOWER_DEPLOY_PROGRESS) deployFlower();
                 if (waitMs > 0 && arrivalWait == null && !follower.isBusy()) {
                     arrivalWait = new ElapsedTime();
                 }
@@ -347,7 +369,7 @@ public class Blue3Tip extends CommandOpMode {
         };
     }
 
-    private Command collectDuring(Command deadline) {
+    Command collectDuring(Command deadline) {
         return new ParallelDeadlineGroup(deadline, new FunctionalCommand(
                 this::requestCollection,
                 this::requestCollection,
@@ -363,12 +385,29 @@ public class Blue3Tip extends CommandOpMode {
         transit.updateIntakeRequest(true, false);
     }
 
-    private Command shoot(AutoHiveTarget target) {
+    Command shoot(AutoHiveTarget target) {
+        return shoot(target, null);
+    }
+
+    Command shoot(AutoHiveTarget target, Runnable onFeedStarted) {
         return new AutoShootCommand(follower, shooter, intake, transit, target,
                 this::localizationReady, SHOT_DURATION_MS, SHOT_TIMEOUT_MS) {
+            private boolean feedActionRan;
+
+            @Override
+            public void initialize() {
+                super.initialize();
+                feedActionRan = false;
+            }
+
             @Override
             public void execute() {
                 super.execute();
+                if (onFeedStarted != null && !feedActionRan
+                        && transit.getFiringState() == Transit.FiringState.FEEDING) {
+                    onFeedStarted.run();
+                    feedActionRan = true;
+                }
                 telemetry.addData("Shot", getStatus());
                 telemetry.addData("Shot CELL", target.getCluster());
                 telemetry.addData("Shot distance (cm)", "%.1f", target.getDistanceCm());
@@ -382,7 +421,7 @@ public class Blue3Tip extends CommandOpMode {
                 double velocity = shooter.getTargetVelocity();
                 double pitch = shooter.getPitchPosition();
                 super.end(interrupted);
-                RobotLog.ii("Blue3Tip", "%s %s | %.1f cm, %.0f ticks/s, pitch %.3f | %s",
+                RobotLog.ii(Blue3Tip.this.getClass().getSimpleName(), "%s %s | %.1f cm, %.0f ticks/s, pitch %.3f | %s",
                         activePath, target.getCluster(), distance, velocity, pitch, getStatus());
             }
         };
@@ -402,47 +441,45 @@ public class Blue3Tip extends CommandOpMode {
         return line(start, startToShoot1).linear(start, startToShoot1);
     }
 
-    public Path shoot1ToFlower1() {
-        return curve(startToShoot1, shoot1ToFlower1Control1, shoot1ToFlower1Control2, shoot1ToFlower1)
-                .heading(Interpolator.piecewise()
-                        .until(FLOWER_DEPLOY_PROGRESS,
-                                Interpolator.linear(shoot1ToFlower1Segment1Start, shoot1ToFlower1Segment1End))
-                        .until(1, Interpolator.constant(shoot1ToFlower1Segment2Heading)));
+    private Path shoot1ToGarden() {
+        return curve(shoot1ToGardenStart, shoot1ToGardenControl1, shoot1ToGarden)
+                .linear(shoot1ToGardenStart, shoot1ToGarden);
     }
 
-    public Path flower1ToShoot2() {
-        return line(flower1ToShoot2Start, flower1ToShoot2).linear(flower1ToShoot2Start, flower1ToShoot2);
+    private Path gardenToShoot2() {
+        return curve(gardenToShoot2Start, gardenToShoot2Control1, gardenToShoot2Control2, gardenToShoot2)
+                .linear(gardenToShoot2Start, gardenToShoot2);
     }
 
     public Path shoot2ToPreload() {
-        return curve(flower1ToShoot2, shoot2ToPreloadControl1, shoot2ToPreload)
-                .heading(Interpolator.piecewise()
-                        .until(0.4205,
-                                Interpolator.linear(shoot2ToPreloadSegment1Start, shoot2ToPreloadSegment1End))
-                        .until(1, Interpolator.constant(shoot2ToPreloadSegment2Heading)));
+        return curve(shoot2ToPreloadStart, shoot2ToPreloadControl1, shoot2ToPreload)
+                .linear(shoot2ToPreloadStart, shoot2ToPreload);
     }
 
     public Path preloadToShoot3() {
-        return curve(preloadToShoot3Start, preloadToShoot3Control1, preloadToShoot3)
+        return line(preloadToShoot3Start, preloadToShoot3)
                 .linear(preloadToShoot3Start, preloadToShoot3);
     }
 
-    public Path shoot3ToGarden() {
-        return curve(preloadToShoot3, shoot3ToGardenControl1, shoot3ToGardenControl2, shoot3ToGarden)
+    private Path shoot3ToFlower1() {
+        return curve(preloadToShoot3, shoot3ToFlower1Control1, shoot3ToFlower1Control2, shoot3ToFlower1)
                 .heading(Interpolator.piecewise()
-                        .until(0.3339,
-                                Interpolator.linear(shoot3ToGardenSegment1Start, shoot3ToGardenSegment1End))
-                        .until(1, Interpolator.constant(shoot3ToGardenSegment2Heading)));
+                        .until(0.201,
+                                Interpolator.linear(shoot3ToFlower1Segment1Start, shoot3ToFlower1Segment1End))
+                        .until(1, Interpolator.constant(shoot3ToFlower1Segment2Heading)));
     }
 
-    public Path gardenToShoot4() {
-        return line(gardenToShoot4Start, gardenToShoot4).linear(gardenToShoot4Start, gardenToShoot4);
+    private Path flower1ToShoot4() {
+        return curve(shoot3ToFlower1, flower1ToShoot4Control1, flower1ToShoot4)
+                .heading(Interpolator.piecewise()
+                        .until(0.8232, Interpolator.constant(flower1ToShoot4Segment1Heading))
+                        .until(1, Interpolator.linear(flower1ToShoot4Segment2Start, flower1ToShoot4Segment2End)));
     }
 
     public Path shoot4ToFlower2() {
-        return curve(gardenToShoot4, shoot4ToFlower2Control1, shoot4ToFlower2)
+        return curve(flower1ToShoot4, shoot4ToFlower2Control1, shoot4ToFlower2)
                 .heading(Interpolator.piecewise()
-                        .until(0.5,
+                        .until(0.1855,
                                 Interpolator.linear(shoot4ToFlower2Segment1Start, shoot4ToFlower2Segment1End))
                         .until(1, Interpolator.constant(shoot4ToFlower2Segment2Heading)));
     }
@@ -455,7 +492,7 @@ public class Blue3Tip extends CommandOpMode {
     public Path shoot5ToPark() {
         return curve(flower2ToShoot5, shoot5ToParkControl1, shoot5ToPark)
                 .heading(Interpolator.piecewise()
-                        .until(0.3209,
+                        .until(0.225,
                                 Interpolator.linear(shoot5ToParkSegment1Start, shoot5ToParkSegment1End))
                         .until(1, Interpolator.constant(shoot5ToParkSegment2Heading)));
     }

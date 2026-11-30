@@ -96,7 +96,7 @@ public abstract class TeleOpBase extends CommandOpMode {
                 gamepadEx.getButton(GamepadKeys.Button.LEFT_BUMPER)));
 
         new Trigger(
-                () -> gamepadEx.getButton(GamepadKeys.Button.LEFT_STICK_BUTTON)
+                () -> gamepadEx.getButton(GamepadKeys.Button.DPAD_DOWN)
         ).whenActive(drive::resetDriverHeading);
 
         new Trigger(

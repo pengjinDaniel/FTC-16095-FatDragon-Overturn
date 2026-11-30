@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 @Config
 public class IntakeConstants {
     public static String intakeMotorName = "intakeMotor";
-    public static DcMotorSimple.Direction intakeMotorDirection = DcMotorSimple.Direction.FORWARD;
+    public static DcMotorSimple.Direction intakeMotorDirection = DcMotorSimple.Direction.REVERSE;
     public static String colorSensorName = "cds";
     public static String leftFlowerServoName = "leftFlowerServo";
     public static String rightFlowerServoName = "rightFlowerServo";
