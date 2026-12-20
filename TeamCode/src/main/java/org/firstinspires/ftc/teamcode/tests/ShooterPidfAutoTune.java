@@ -26,7 +26,6 @@ public final class ShooterPidfAutoTune extends LinearOpMode {
     private static final double STEP_SECONDS = 3.0;
     private static final double[] POWER_FRACTIONS = {0.25, 0.40, 0.55, 0.70, 0.85, 1.0};
     private static final int[] P_FACTORS = {1, 2, 3, 4, 5};
-    // FTCLib bounds accumulated error to +/-1, so kI also bounds integral power.
     private static final double[] I_POWER_FRACTIONS = {0.0, 0.005, 0.01, 0.02, 0.04, 0.08};
 
     private Shooter shooter;
